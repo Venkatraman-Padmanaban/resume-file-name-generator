@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resume File Name Generator</title>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #f3f4f6;
+      font-family: system-ui, Arial, sans-serif;
+    }
+    .card {
+      width: 420px;
+      background: #fff;
+      padding: 26px;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+    .title {
+      margin: 0 0 4px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .subtitle {
+      text-align: center;
+      margin: 0 0 20px;
+      color: #6b7280;
+      font-size: 13px;
+    }
+    .field { margin-bottom: 14px; }
+    label {
+      font-size: 13px;
+      color: #374151;
+      margin-bottom: 4px;
+      display: block;
+    }
+    input, select {
+      width: 100%;
+      padding: 11px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      margin-top: 4px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      font-weight: 600;
+      color: white;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .btn:hover { background: #1d4ed8; }
+    .btn:active { transform: translateY(1px); }
+    .output-row {
+      margin-top: 16px;
+      display: flex;
+      gap: 6px;
+    }
+    .output {
+      flex: 1;
+      font-family: monospace;
+      padding: 11px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+    }
+    .copy-btn {
+      padding: 11px;
+      font-size: 12px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      cursor: pointer;
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2 class="title">Resume File Name Generator</h2>
+    <p class="subtitle">Create a clean, automation-ready resume filename.</p>
+
+    <div class="field">
+      <label for="fullName">Your Complete Name (official)</label>
+      <input id="fullName" type="text" placeholder="e.g., Rakesh Singh" />
+    </div>
+
+    <div class="field">
+      <label for="type">Select type</label>
+      <select id="type">
+        <option value="Resume">Resume</option>
+        <option value="CV">CV</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="ext">File format</label>
+      <select id="ext">
+        <option value="pdf">.pdf</option>
+        <option value="docx">.docx</option>
+      </select>
+    </div>
+
+    <button class="btn" id="generateBtn">Generate Filename</button>
+
+    <div class="output-row">
+      <input id="output" class="output" readonly placeholder="Your filename will appear here" />
+      <button class="copy-btn" id="copyBtn">Copy</button>
+    </div>
+  </div>
+
+  <script>
+    function cleanWord(w) {
+      // Remove meaningless additions like v1, final, updated, mobile etc.
+      return w.replace(/(v?[0-9]+|final|updated|mobile|new)/gi, "");
+    }
+
+    function titleWord(w) {
+      return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+    }
+
+    function generate() {
+      let fullName = document.getElementById("fullName").value.trim();
+      const type = document.getElementById("type").value;
+      const ext = document.getElementById("ext").value;
+
+      if (!fullName) {
+        alert("Please enter your full official name.");
+        return;
+      }
+
+      // Split name into words and clean them
+      let parts = fullName.split(/\s+/).map(cleanWord).filter(Boolean);
+      if (parts.length === 0) {
+        alert("Please enter a valid name.");
+        return;
+      }
+
+      // Title-case each segment
+      parts = parts.map(titleWord);
+
+      // Join with underscores
+      const nameSegment = parts.join("_");
+
+      const finalName = `${nameSegment}_${type}.${ext}`;
+      document.getElementById("output").value = finalName;
+    }
+
+    function copy() {
+      const out = document.getElementById("output");
+      if (!out.value) return;
+      navigator.clipboard.writeText(out.value);
+      alert("Copied: " + out.value);
+    }
+
+    document.getElementById("generateBtn").addEventListener("click", generate);
+    document.getElementById("copyBtn").addEventListener("click", copy);
+  </script>
+
+</body>
+</html>
